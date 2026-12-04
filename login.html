@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lapis · 登录</title>
+    <style>
+        * { box-sizing: border-box; }
+        html, body { height: 100%; margin: 0; }
+        body { display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 18%, #1c1f23 0%, #0d0e10 52%, #090a0b 100%); color: #f5f5f4; font-family: "SF Pro Display", "PingFang SC", "Microsoft YaHei", sans-serif; }
+        .card { width: min(400px, calc(100vw - 40px)); padding: 38px 34px 30px; border: 1px solid rgba(255,255,255,.10); border-radius: 22px; background: rgba(22,24,27,.88); box-shadow: 0 30px 80px rgba(0,0,0,.45); backdrop-filter: blur(24px); }
+        .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 26px; }
+        .mark { display: flex; width: 34px; height: 34px; align-items: center; justify-content: center; border-radius: 10px; background: linear-gradient(135deg,#e8d3a2,#c79a63); color:#1a140c; font-weight:700; }
+        .brand strong { font-size: 17px; letter-spacing: .08em; font-weight: 600; }
+        h1 { margin: 0 0 8px; font-size: 22px; font-weight: 600; }
+        .sub { margin: 0 0 24px; color: rgba(245,245,244,.48); font-size: 13px; }
+        label { display: block; margin: 0 0 7px; color: rgba(245,245,244,.62); font-size: 12px; }
+        input[type=email], input[type=password] { width: 100%; height: 44px; padding: 0 13px; border: 1px solid rgba(255,255,255,.12); border-radius: 11px; background: rgba(255,255,255,.045); color:#f5f5f4; font-size:14px; outline:none; }
+        input:focus { border-color: rgba(232,211,162,.65); box-shadow: 0 0 0 3px rgba(232,211,162,.10); }
+        .field { margin-bottom: 15px; }
+        .opts { display:flex; justify-content:space-between; align-items:center; margin: 4px 0 20px; color:rgba(245,245,244,.55); font-size:12px; }
+        .opts label { display:flex; align-items:center; gap:6px; margin:0; cursor:pointer; color:inherit; font-size:12px; }
+        .opts input { accent-color:#e8d3a2; }
+        .btn { width:100%; height:44px; border:0; border-radius:11px; background:linear-gradient(135deg,#e8d3a2,#c79a63); color:#1a140c; font-size:14px; font-weight:600; cursor:pointer; }
+        .btn:disabled { opacity:.55; cursor:default; }
+        .error { min-height:18px; margin: -6px 0 12px; color:#ff9b8f; font-size:12px; }
+        .foot { margin-top:18px; text-align:center; color:rgba(245,245,244,.42); font-size:12px; }
+        .foot a { color:#e8d3a2; text-decoration:none; }
+    </style>
+</head>
+<body>
+    <main class="card">
+        <div class="brand"><span class="mark">L</span><strong>Lapis</strong></div>
+        <h1>登录后开始创作</h1>
+        <p class="sub">使用你的 Lapis 账号继续</p>
+        <form id="login-form">
+            <div class="field"><label for="email">邮箱</label><input id="email" type="email" autocomplete="username" required /></div>
+            <div class="field"><label for="password">密码</label><input id="password" type="password" autocomplete="current-password" required /></div>
+            <div class="opts">
+                <label><input id="remember" type="checkbox" checked /> 记住密码</label>
+                <label><input id="auto" type="checkbox" checked /> 自动登录</label>
+            </div>
+            <div class="error" id="error"></div>
+            <button class="btn" id="submit" type="submit">登 录</button>
+        </form>
+        <div class="foot">还没有账号？<a id="register" href="/register">去注册</a></div>
+    </main>
+    <script>
+        (function () {
+            var SUPABASE_URL = "https://ssxbypmkeumjgscgkpde.supabase.co";
+            var SUPABASE_ANON_KEY = "sb_publishable_CnwU_hbYuwyKmJZOus5PgA_s4hJrEqw";
+            var SESSION_KEY = "sb-ssxbypmkeumjgscgkpde-auth-token";
+            var AUTO_KEY = "lapis:auto-login";
+            var REMEMBER_KEY = "lapis:remembered-login";
+            var params = new URLSearchParams(location.search);
+            var next = params.get("next") || "/v1-test/";
+            if (next.charAt(0) !== "/") next = "/v1-test/";
+            document.getElementById("register").href = "/register?next=" + encodeURIComponent(next);
+
+            try {
+                var saved = JSON.parse(localStorage.getItem(REMEMBER_KEY) || "null");
+                if (saved && saved.email) {
+                    document.getElementById("email").value = saved.email;
+                    document.getElementById("password").value = saved.password || "";
+                }
+                if (localStorage.getItem(AUTO_KEY) === "0") document.getElementById("auto").checked = false;
+            } catch (e) {}
+
+            var form = document.getElementById("login-form");
+            var button = document.getElementById("submit");
+            var error = document.getElementById("error");
+            form.addEventListener("submit", async function (event) {
+                event.preventDefault();
+                error.textContent = "";
+                button.disabled = true;
+                button.textContent = "登录中…";
+                var email = document.getElementById("email").value.trim();
+                var password = document.getElementById("password").value;
+                var remember = document.getElementById("remember").checked;
+                var auto = document.getElementById("auto").checked;
+                try {
+                    var response = await fetch(SUPABASE_URL + "/auth/v1/token?grant_type=password", {
+                        method: "POST",
+                        headers: { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json" },
+                        body: JSON.stringify({ email: email, password: password }),
+                    });
+                    var data = await response.json().catch(function () { return {}; });
+                    if (!response.ok || !data.access_token) {
+                        throw new Error(data.error_description || data.msg || data.error || "邮箱或密码不正确");
+                    }
+                    var session = Object.assign({}, data, {
+                        access_token: data.access_token,
+                        refresh_token: data.refresh_token,
+                        expires_at: Math.floor(Date.now() / 1000) + (data.expires_in || 3600),
+                    });
+                    var storage = auto ? localStorage : sessionStorage;
+                    storage.setItem(SESSION_KEY, JSON.stringify(session));
+                    localStorage.setItem(AUTO_KEY, auto ? "1" : "0");
+                    if (remember) localStorage.setItem(REMEMBER_KEY, JSON.stringify({ email: email, password: password }));
+                    else localStorage.removeItem(REMEMBER_KEY);
+                    location.replace(next);
+                } catch (e) {
+                    error.textContent = e && e.message ? e.message : "登录失败，请稍后重试";
+                    button.disabled = false;
+                    button.textContent = "登 录";
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
