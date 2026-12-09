@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-DAXXjFlN.js";import{X as t}from"./vendor-react-DPePTzml.js";import{n,t as r}from"./image-workbench-page-CSz_Taeq.js";function i(){return(0,a.jsx)(r,{kind:`video`})}var a;e((()=>{n(),a=t()}))();export{i as default};
