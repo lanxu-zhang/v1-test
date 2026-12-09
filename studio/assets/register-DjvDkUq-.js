@@ -1,1 +1,0 @@
-import{n as e}from"./rolldown-runtime-DAXXjFlN.js";import{X as t}from"./vendor-react-DPePTzml.js";import{n,t as r}from"./auth-route-panel-CXh-UFOj.js";function i(){return(0,a.jsx)(r,{view:`register`})}var a;e((()=>{n(),a=t()}))();export{i as default};
