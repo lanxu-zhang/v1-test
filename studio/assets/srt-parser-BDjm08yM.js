@@ -1,2 +1,0 @@
-import{n as e}from"./rolldown-runtime-DAXXjFlN.js";import{a as t,o as n,s as r,u as i}from"./prod-C-SQf9Y7.js";function a(){return new c}var o,s,c;e((()=>{i(),o=/,/g,s=`-->`,c=class extends r{parse(e,r){if(e===``)this.c&&=(this.l.push(this.c),this.h.onCue?.(this.c),null),this.e=t.None;else if(this.e===t.Cue)this.c.text+=(this.c.text?`
-`:``)+e;else if(e.includes(s)){let i=this.q(e,r);i&&(this.c=new n(i[0],i[1],i[2].join(` `)),this.c.id=this.n,this.e=t.Cue)}this.n=e}q(e,t){return super.q(e.replace(o,`.`),t)}}}))();export{a as default};
