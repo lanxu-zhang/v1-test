@@ -1,0 +1,1 @@
+function r(e){if(!Number.isFinite(e)||e<=0)return"";const o=["B","KB","MB","GB"];let t=e,n=0;for(;t>=1024&&n<o.length-1;)t/=1024,n+=1;return`${t>=10||n===0?t.toFixed(0):t.toFixed(1)} ${o[n]}`}function a(e){const o=Math.max(0,Math.floor(e/1e3)),t=Math.floor(o/60),n=o%60;return t?`${t}分${String(n).padStart(2,"0")}秒`:`${n}秒`}export{a,r as f};

@@ -1,0 +1,11 @@
+{
+    "version": 1,
+    "width": 480,
+    "height": 432,
+    "clips": {
+        "idle": "mascot-idle.mp4",
+        "think": "mascot-think.mp4",
+        "working_loop": "mascot-working-loop.mp4",
+        "wave": "mascot-wave.mp4"
+    }
+}
