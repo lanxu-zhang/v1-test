@@ -1,0 +1,1 @@
+@keyframes canvas-energy-flow{to{stroke-dashoffset:-100}}.canvas-connection-energy{animation:canvas-energy-flow 9s linear infinite;filter:drop-shadow(0 0 3px rgba(246,205,139,.75));pointer-events:none}.canvas-connection-glow{filter:blur(3px);pointer-events:none}@media(prefers-reduced-motion:reduce){.canvas-connection-energy{animation:none;stroke-dasharray:none;opacity:.35}}
